@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crypto Update App</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: sans-serif;
+            padding: 0;
+            margin: 0;
+        }
+
+        .app-header {
+            background-color: #1f1f1f;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid #f3ba2f;
+        }
+        .app-header h1 {
+            color: #f3ba2f;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .admin-form {
+            background-color: #1f1f1f;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+        .admin-form h3 {
+            margin-top: 0;
+            color: #f3ba2f;
+        }
+        .admin-form input, .admin-form textarea {
+            width: 95%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #333;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+        }
+
+        .news-card {
+            background-color: #1f1f1f;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .news-card h2 {
+            font-size: 18px;
+            margin-top: 0;
+            color: #f3ba2f;
+        }
+
+        .btn {
+            display: block;
+            background-color: #f3ba2f;
+            color: #000000;
+            text-align: center;
+            padding: 10px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+        }
+
+        /* သတင်းအားလုံးဖျက်မည့် ခလုတ်အနီရောင်ဒီဇိုင်း */
+        .btn-danger {
+            background-color: #ff4444;
+            color: white;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <h1>Crypto Updates & Airdrops</h1>
+    </div>
+
+    <div class="admin-form">
+        <h3>သတင်းအသစ်တင်ရန် (Admin)</h3>
+        <input type="text" id="newsTitle" placeholder="သတင်းခေါင်းစဉ် ရိုက်ထည့်ပါ">
+        <textarea id="newsContent" rows="3" placeholder="သတင်းအသေးစိတ် ရိုက်ထည့်ပါ"></textarea>
+        <button onclick="addNews()" class="btn">သတင်းတင်မည်</button>
+        <button onclick="clearAllNews()" class="btn btn-danger">သတင်းအားလုံးဖျက်မည်</button>
+    </div>
+
+    <div id="newsFeed">
+        </div>
+
+    <script>
+        // 🌟 App စဖွင့်ဖွင့်ချင်း (Refresh လုပ်တိုင်း) မှတ်ဉာဏ်ထဲက သတင်းဟောင်းတွေကို ပြန်ထုတ်ပြခြင်း
+        window.onload = function() {
+            displayNews();
+        };
+
+        // သတင်းအသစ်တင်ပြီး မှတ်ဉာဏ်ထဲသိမ်းသည့်စနစ်
+        function addNews() {
+            var title = document.getElementById("newsTitle").value;
+            var content = document.getElementById("newsContent").value;
+
+            if(title == "" || content == "") {
+                alert("ခေါင်းစဉ်နှင့် အသေးစိတ်ကို ဖြည့်စွက်ပေးပါဦး။");
+                return;
+            }
+
+            // လက်ရှိ မှတ်ဉာဏ်ထဲမှာ သတင်းတွေရှိပြီးသားလား အရင်စစ်ပြီး ယူတယ်
+            var existingNews = localStorage.getItem("cryptoNews");
+            var newsArray = existingNews ? JSON.parse(existingNews) : [];
+
+            // သတင်းအသစ်ကို List ထဲ ပေါင်းထည့်တယ်
+            newsArray.push({ title: title, content: content });
+
+            // ဖုန်းရဲ့ Local Storage မှတ်ဉာဏ်ထဲသို့ ပြန်သိမ်းလိုက်တယ်
+            localStorage.setItem("cryptoNews", JSON.stringify(newsArray));
+
+            // Form ထဲကစာတွေကို ဖျက်ပြီး သတင်းတွေကို ပြန်ထုတ်ပြတယ်
+            document.getElementById("newsTitle").value = "";
+            document.getElementById("newsContent").value = "";
+            displayNews();
+        }
+
+        // မှတ်ဉာဏ်ထဲက သတင်းတွေကို ဆွဲထုတ်ပြီး စခရင်ပေါ်ပြပေးသည့်စနစ်
+        function displayNews() {
+            var existingNews = localStorage.getItem("cryptoNews");
+            var newsArray = existingNews ? JSON.parse(existingNews) : [];
+            var newsFeedHTML = "";
+
+            // သတင်းတစ်ခုချင်းစီကို Card ဒီဇိုင်းအဖြစ် ပြောင်းလဲပေးခြင်း
+            for (var i = 0; i < newsArray.length; i++) {
+                newsFeedHTML += `
+                    <div class="news-card">
+                        <h2>${newsArray[i].title}</h2>
+                        <p>${newsArray[i].content}</p>
+                        <button class="btn" onclick="alert('လင့်ခ်သို့ သွားနေပါသည်...')">အသေးစိတ်ဖတ်ရန်</button>
+                    </div>
+                `;
+            }
+            document.getElementById("newsFeed").innerHTML = newsFeedHTML;
+        }
+
+        // သတင်းအားလုံးကို မှတ်ဉာဏ်ထဲကနေ အပြီးဖျက်ပစ်ခြင်း
+        function clearAllNews() {
+            if(confirm("သတင်းအားလုံးကို ဖျက်ပစ်ရန် သေချာပါသလား?")) {
+                localStorage.removeItem("cryptoNews");
+                displayNews();
+            }
+        }
+    </script>
+
+</body>
+</html>
